@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Songo — Table du Marché · En ligne</title>
+<link rel="stylesheet" href="css/songo-online.css">
+</head>
+<body>
+
+<header>
+  <span class="header-emoji">🥜</span>
+  <h1>SONGO</h1>
+  <p class="sub">Table du marché · Multijoueur en ligne</p>
+  <div id="connection-status">
+    <span class="dot"></span>
+    <span id="conn-text">Déconnecté</span>
+  </div>
+</header>
+
+<!-- ══ LOBBY ══ -->
+<div id="lobby">
+  <h2>🍽️ Trouver une table</h2>
+
+  <div class="form-group">
+    <label for="input-name">Votre nom de joueur</label>
+    <input type="text" id="input-name" placeholder="Ex : Mvondo" maxlength="20">
+  </div>
+  <button class="btn btn-primary" id="btn-create">🌽 Créer une nouvelle partie</button>
+
+  <div id="game-code-display">
+    <p>Code de votre table</p>
+    <div class="code" id="code-display">—</div>
+    <small>Partagez ce code avec votre adversaire</small>
+  </div>
+  <p class="waiting-msg" id="waiting-msg" style="display:none">En attente de l'adversaire…</p>
+
+  <div class="lobby-divider">ou rejoindre</div>
+
+  <div class="form-group">
+    <label for="input-code">Code de partie (6 caractères)</label>
+    <input type="text" id="input-code" placeholder="Ex : A3F8K2" maxlength="6"
+           style="text-transform:uppercase;letter-spacing:0.18em;font-size:1.1rem;text-align:center;">
+  </div>
+  <button class="btn btn-secondary" id="btn-join">🌶️ Rejoindre cette partie</button>
+  <p id="lobby-error"></p>
+</div>
+
+<!-- ══ JEU ══ -->
+<div id="game">
+
+  <!-- Score -->
+  <div id="score-banner">
+    <div class="player-score me me-side" id="score-left">
+      <span class="player-icon">🌽</span>
+      <div class="label">Vous</div>
+      <div class="name" id="name-me">—</div>
+      <div class="seeds" id="score-me">0</div>
+      <div class="seed-label">graines</div>
+    </div>
+    <div class="score-mid">⚔️</div>
+    <div class="player-score" id="score-right">
+      <span class="player-icon">🌶️</span>
+      <div class="label">Adversaire</div>
+      <div class="name" id="name-opp">—</div>
+      <div class="seeds" id="score-opp">0</div>
+      <div class="seed-label">graines</div>
+    </div>
+  </div>
+
+  <!-- Tour -->
+  <div id="turn-indicator" class="theirturn"><span id="turn-icon">⏳</span> <span id="turn-text">En attente…</span></div>
+
+  <!-- Plateau + plats latéraux -->
+  <div id="board-wrap">
+
+    <!-- KOKI (gauche) -->
+    <div class="side-dish">
+      <svg width="110" height="130" viewBox="0 0 110 130" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="leafGrad" cx="50%" cy="40%" r="55%"><stop offset="0%" stop-color="#6dac3a"/><stop offset="100%" stop-color="#2d5c10"/></radialGradient>
+          <radialGradient id="kokiGrad" cx="40%" cy="35%" r="60%"><stop offset="0%" stop-color="#f5d16a"/><stop offset="55%" stop-color="#e8931a"/><stop offset="100%" stop-color="#b55e08"/></radialGradient>
+          <radialGradient id="shadowKoki" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(0,0,0,0.5)"/><stop offset="100%" stop-color="rgba(0,0,0,0)"/></radialGradient>
+          <filter id="softBlur"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <ellipse cx="55" cy="122" rx="38" ry="7" fill="url(#shadowKoki)" filter="url(#softBlur)"/>
+        <ellipse cx="55" cy="85" rx="44" ry="22" fill="#2d6010" transform="rotate(-8 55 85)"/>
+        <ellipse cx="55" cy="85" rx="44" ry="22" fill="url(#leafGrad)" opacity="0.9" transform="rotate(-8 55 85)"/>
+        <line x1="12" y1="87" x2="98" y2="83" stroke="#1e4a08" stroke-width="1.5" opacity="0.6"/>
+        <ellipse cx="55" cy="68" rx="46" ry="24" fill="#2d6010" transform="rotate(5 55 68)"/>
+        <ellipse cx="55" cy="68" rx="46" ry="24" fill="url(#leafGrad)" opacity="0.85" transform="rotate(5 55 68)"/>
+        <line x1="10" y1="70" x2="100" y2="66" stroke="#1e4a08" stroke-width="1.5" opacity="0.5"/>
+        <line x1="30" y1="58" x2="26" y2="80" stroke="#1e4a08" stroke-width="0.8" opacity="0.4"/>
+        <line x1="50" y1="55" x2="48" y2="82" stroke="#1e4a08" stroke-width="0.8" opacity="0.4"/>
+        <line x1="70" y1="55" x2="70" y2="82" stroke="#1e4a08" stroke-width="0.8" opacity="0.4"/>
+        <ellipse cx="55" cy="66" rx="34" ry="20" fill="#8b4a05"/>
+        <ellipse cx="55" cy="63" rx="34" ry="20" fill="url(#kokiGrad)"/>
+        <ellipse cx="55" cy="59" rx="28" ry="14" fill="rgba(255,220,100,0.18)"/>
+        <circle cx="40" cy="60" r="3.5" fill="rgba(180,90,10,0.25)"/>
+        <circle cx="55" cy="56" r="4" fill="rgba(180,90,10,0.2)"/>
+        <circle cx="68" cy="61" r="3" fill="rgba(180,90,10,0.22)"/>
+        <circle cx="47" cy="67" r="2.5" fill="rgba(180,90,10,0.18)"/>
+        <circle cx="63" cy="68" r="2.5" fill="rgba(180,90,10,0.18)"/>
+        <ellipse cx="47" cy="54" rx="9" ry="5" fill="rgba(255,248,200,0.3)" transform="rotate(-15 47 54)"/>
+        <path d="M 24 65 Q 55 58 86 65" stroke="#1e4a08" stroke-width="2" fill="none" opacity="0.7"/>
+        <path d="M 55 46 Q 53 65 55 85" stroke="#1e4a08" stroke-width="2" fill="none" opacity="0.7"/>
+        <g opacity="0.45">
+          <path d="M 42 40 Q 38 32 42 26 Q 46 20 42 14" stroke="#d4c4a0" stroke-width="1.8" fill="none" stroke-linecap="round"><animate attributeName="opacity" values="0.45;0.1;0.45" dur="2.8s" repeatCount="indefinite"/><animate attributeName="d" values="M 42 40 Q 38 32 42 26 Q 46 20 42 14;M 42 40 Q 46 32 42 26 Q 38 20 42 14;M 42 40 Q 38 32 42 26 Q 46 20 42 14" dur="2.8s" repeatCount="indefinite"/></path>
+          <path d="M 55 38 Q 51 30 55 23 Q 59 16 55 10" stroke="#d4c4a0" stroke-width="1.8" fill="none" stroke-linecap="round"><animate attributeName="opacity" values="0.45;0.1;0.45" dur="3.2s" begin="0.4s" repeatCount="indefinite"/><animate attributeName="d" values="M 55 38 Q 51 30 55 23 Q 59 16 55 10;M 55 38 Q 59 30 55 23 Q 51 16 55 10;M 55 38 Q 51 30 55 23 Q 59 16 55 10" dur="3.2s" begin="0.4s" repeatCount="indefinite"/></path>
+          <path d="M 68 40 Q 72 32 68 26 Q 64 20 68 14" stroke="#d4c4a0" stroke-width="1.8" fill="none" stroke-linecap="round"><animate attributeName="opacity" values="0.45;0.1;0.45" dur="3s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="d" values="M 68 40 Q 72 32 68 26 Q 64 20 68 14;M 68 40 Q 64 32 68 26 Q 72 20 68 14;M 68 40 Q 72 32 68 26 Q 64 20 68 14" dur="3s" begin="0.8s" repeatCount="indefinite"/></path>
+        </g>
+      </svg>
+      <span class="dish-label">Koki</span>
+    </div>
+
+    <!-- PLATEAU -->
+    <div id="board">
+      <div class="row-label" id="opp-label">— Camp adversaire —</div>
+      <div class="row" id="row-opp"></div>
+      <div class="board-divider"></div>
+      <div class="row" id="row-me"></div>
+      <div class="row-label" style="margin-top:8px" id="me-label">— Votre camp —</div>
+    </div>
+
+    <!-- ERU (droite) -->
+    <div class="side-dish">
+      <svg width="110" height="130" viewBox="0 0 110 130" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="bowlEruOut" cx="40%" cy="30%" r="65%"><stop offset="0%" stop-color="#c8784a"/><stop offset="60%" stop-color="#8c4820"/><stop offset="100%" stop-color="#4a2008"/></radialGradient>
+          <radialGradient id="bowlEruIn" cx="45%" cy="40%" r="55%"><stop offset="0%" stop-color="#1a3a0a"/><stop offset="100%" stop-color="#0d1f04"/></radialGradient>
+          <radialGradient id="eruGrad" cx="45%" cy="40%" r="60%"><stop offset="0%" stop-color="#4a8c28"/><stop offset="50%" stop-color="#2d6010"/><stop offset="100%" stop-color="#163008"/></radialGradient>
+          <radialGradient id="shadowEru" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(0,0,0,0.5)"/><stop offset="100%" stop-color="rgba(0,0,0,0)"/></radialGradient>
+          <filter id="softBlur2"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <ellipse cx="55" cy="122" rx="36" ry="7" fill="url(#shadowEru)" filter="url(#softBlur2)"/>
+        <ellipse cx="55" cy="98" rx="42" ry="14" fill="#3a1a06"/>
+        <path d="M 13 84 Q 13 112 55 116 Q 97 112 97 84 Z" fill="#4a2008"/>
+        <path d="M 13 84 Q 13 110 55 114 Q 97 110 97 84 Z" fill="url(#bowlEruOut)"/>
+        <ellipse cx="55" cy="84" rx="42" ry="12" fill="#6b3818"/>
+        <ellipse cx="55" cy="83" rx="42" ry="12" fill="url(#bowlEruOut)"/>
+        <ellipse cx="38" cy="80" rx="14" ry="4" fill="rgba(255,200,140,0.2)" transform="rotate(-10 38 80)"/>
+        <ellipse cx="55" cy="83" rx="36" ry="9" fill="url(#bowlEruIn)"/>
+        <ellipse cx="55" cy="80" rx="33" ry="8" fill="#163008"/>
+        <path d="M 24 80 Q 30 70 40 74 Q 35 83 24 80 Z" fill="#2d6010"/>
+        <path d="M 30 76 Q 38 65 50 70 Q 44 80 30 76 Z" fill="#3a7a18"/>
+        <path d="M 44 72 Q 55 62 66 68 Q 60 78 44 72 Z" fill="#4a8c20"/>
+        <path d="M 58 72 Q 70 63 80 69 Q 74 79 58 72 Z" fill="#3a7a18"/>
+        <path d="M 68 76 Q 78 68 88 74 Q 82 83 68 76 Z" fill="#2d6010"/>
+        <path d="M 28 79 Q 36 68 48 73 Q 42 82 28 79 Z" fill="url(#eruGrad)"/>
+        <path d="M 42 74 Q 52 63 63 69 Q 57 79 42 74 Z" fill="url(#eruGrad)"/>
+        <path d="M 56 73 Q 67 63 77 70 Q 70 80 56 73 Z" fill="url(#eruGrad)"/>
+        <line x1="36" y1="78" x2="46" y2="71" stroke="#1e5008" stroke-width="0.8" opacity="0.7"/>
+        <line x1="52" y1="74" x2="61" y2="66" stroke="#1e5008" stroke-width="0.8" opacity="0.7"/>
+        <line x1="65" y1="76" x2="74" y2="68" stroke="#1e5008" stroke-width="0.8" opacity="0.7"/>
+        <ellipse cx="48" cy="76" rx="12" ry="4" fill="rgba(200,100,20,0.22)" transform="rotate(-5 48 76)"/>
+        <ellipse cx="65" cy="74" rx="9" ry="3" fill="rgba(200,100,20,0.18)" transform="rotate(5 65 74)"/>
+        <circle cx="35" cy="77" r="2.2" fill="#c85c10" opacity="0.8"/>
+        <circle cx="55" cy="72" r="1.8" fill="#d06818" opacity="0.8"/>
+        <circle cx="72" cy="75" r="2" fill="#c85c10" opacity="0.7"/>
+        <circle cx="44" cy="79" r="1.5" fill="#d06818" opacity="0.75"/>
+        <g opacity="0.35">
+          <path d="M 40 62 Q 36 54 40 48" stroke="#a0c880" stroke-width="1.5" fill="none" stroke-linecap="round"><animate attributeName="opacity" values="0.35;0.08;0.35" dur="3.4s" repeatCount="indefinite"/><animate attributeName="d" values="M 40 62 Q 36 54 40 48;M 40 62 Q 44 54 40 48;M 40 62 Q 36 54 40 48" dur="3.4s" repeatCount="indefinite"/></path>
+          <path d="M 55 60 Q 51 52 55 46" stroke="#a0c880" stroke-width="1.5" fill="none" stroke-linecap="round"><animate attributeName="opacity" values="0.35;0.08;0.35" dur="3s" begin="0.6s" repeatCount="indefinite"/><animate attributeName="d" values="M 55 60 Q 51 52 55 46;M 55 60 Q 59 52 55 46;M 55 60 Q 51 52 55 46" dur="3s" begin="0.6s" repeatCount="indefinite"/></path>
+          <path d="M 70 62 Q 74 54 70 48" stroke="#a0c880" stroke-width="1.5" fill="none" stroke-linecap="round"><animate attributeName="opacity" values="0.35;0.08;0.35" dur="3.7s" begin="1s" repeatCount="indefinite"/><animate attributeName="d" values="M 70 62 Q 74 54 70 48;M 70 62 Q 66 54 70 48;M 70 62 Q 74 54 70 48" dur="3.7s" begin="1s" repeatCount="indefinite"/></path>
+        </g>
+      </svg>
+      <span class="dish-label">Eru</span>
+    </div>
+
+  </div><!-- /board-wrap -->
+
+  <div id="log-container"><p class="info">🍽️ Bienvenue ! Connectez-vous au marché pour jouer.</p></div>
+  <div id="poll-status">En attente…</div>
+
+  <div class="btn-row">
+    <button class="sm" id="btn-new-game">🔄 Nouvelle partie</button>
+    <button class="sm" id="btn-leave">✕ Quitter la table</button>
+  </div>
+
+</div><!-- /game -->
+
+<!-- Modal fin de partie -->
+<div id="end-overlay">
+  <div id="end-modal">
+    <span class="trophy" id="end-trophy">🏆</span>
+    <h2 id="end-title">Vous gagnez !</h2>
+    <p id="end-desc"></p>
+    <button id="btn-play-again">🍽️ Rejouer !</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   SONGO V4 — Thème Nourriture · Multijoueur en ligne (AJAX)
+   Règles Ekang/Ewondo/Bulu — Cameroun
+   ============================================================ */
+
+// Le front est servi par le même serveur Express que l'API (voir server.js).
+// En prod (Render) comme en local (node server.js), on utilise donc l'origine
+// actuelle de la page : plus besoin de coder une URL en dur ni de gérer le CORS.
+// Si jamais le fichier est ouvert directement (file://), on retombe sur le
+// serveur local par défaut pour le dev.
+const API_BASE_URL  = (window.location.protocol === 'file:')
+  ? 'http://localhost:3000'
+  : window.location.origin;
+const POLL_INTERVAL = 2000;
+
+const SEEDS_ME  = ['🌽','🥜','🫘','🌾'];
+const SEEDS_OPP = ['🌶️','🍅','🧅','🫚'];
+
+const CLIENT = {
+  gameId:   null,
+  myPlayer: null,
+  myName:   '',
+  lastTs:   0,
+  pollTimer: null,
+  state:    null,
+  sending:  false,
+};
+
+// ── API ───────────────────────────────────────────────────
+async function apiPost(endpoint, params = {}) {
+  const body = new URLSearchParams(params);
+  const res  = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+async function apiGet(endpoint) {
+  const res  = await fetch(`${API_BASE_URL}${endpoint}`);
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+// ── LOBBY : créer ─────────────────────────────────────────
+document.getElementById('btn-create').addEventListener('click', async () => {
+  const name = document.getElementById('input-name').value.trim() || 'Joueur 1';
+  setLobbyError('');
+  try {
+    const data = await apiPost('/api/create', { name });
+    CLIENT.gameId   = data.game_id;
+    CLIENT.myPlayer = 0;
+    CLIENT.myName   = name;
+    CLIENT.lastTs   = data.state.updated_at;
+
+    document.getElementById('code-display').textContent        = data.game_id;
+    document.getElementById('game-code-display').style.display = 'block';
+    document.getElementById('waiting-msg').style.display       = 'block';
+    document.getElementById('btn-create').disabled             = true;
+
+    setConnStatus('waiting', `Code : ${data.game_id} — En attente…`);
+    startPolling();
+  } catch (e) { setLobbyError(e.message); }
+});
+
+// ── LOBBY : rejoindre ─────────────────────────────────────
+document.getElementById('btn-join').addEventListener('click', async () => {
+  const name   = document.getElementById('input-name').value.trim() || 'Joueur 2';
+  const gameId = document.getElementById('input-code').value.trim().toUpperCase();
+  if (!gameId || gameId.length !== 6) { setLobbyError('Entrez un code de 6 caractères.'); return; }
+  setLobbyError('');
+  try {
+    const data = await apiPost('/api/join', { name, game_id: gameId });
+    CLIENT.gameId   = gameId;
+    CLIENT.myPlayer = 1;
+    CLIENT.myName   = name;
+    CLIENT.lastTs   = data.state.updated_at;
+    setConnStatus('connected', 'Connecté');
+    showGame(data.state);
+    startPolling();
+  } catch (e) { setLobbyError(e.message); }
+});
+
+// ── POLLING ───────────────────────────────────────────────
+function startPolling() {
+  if (CLIENT.pollTimer) clearInterval(CLIENT.pollTimer);
+  CLIENT.pollTimer = setInterval(poll, POLL_INTERVAL);
+  poll();
+}
+function stopPolling() {
+  if (CLIENT.pollTimer) { clearInterval(CLIENT.pollTimer); CLIENT.pollTimer = null; }
+}
+async function poll() {
+  if (!CLIENT.gameId) return;
+  try {
+    const data = await apiGet(`/api/poll/${CLIENT.gameId}?t=${CLIENT.lastTs}`);
+    document.getElementById('poll-status').textContent =
+      `Dernière synchro : ${new Date().toLocaleTimeString('fr-FR')}`;
+    if (data.changed || !CLIENT.state) {
+      CLIENT.lastTs = data.state.updated_at;
+      handleStateUpdate(data.state);
+    }
+  } catch (e) {
+    setConnStatus('error', 'Erreur réseau');
+    document.getElementById('poll-status').textContent = `Erreur : ${e.message}`;
+  }
+}
+
+// ── TRAITEMENT ÉTAT ───────────────────────────────────────
+function handleStateUpdate(newState) {
+  const prevStatus = CLIENT.state?.status;
+  CLIENT.state = newState;
+
+  if (newState.status === 'playing' && prevStatus === 'waiting') {
+    setConnStatus('connected', 'Connecté');
+    showGame(newState);
+    log(`🎉 ${newState.players[1]} a rejoint la table !`, 'highlight');
+    return;
+  }
+  if (newState.status === 'waiting') {
+    setConnStatus('waiting', `En attente de l'adversaire…`);
+    return;
+  }
+
+  renderGameState(newState);
+
+  if (newState.last_move?.message) {
+    log(newState.last_move.message, newState.last_move.captured > 0 ? 'capture' : '');
+  }
+  if (newState.status === 'finished' && prevStatus !== 'finished') {
+    showEndModal(newState);
+    stopPolling();
+  }
+}
+
+// ── AFFICHER LE JEU ───────────────────────────────────────
+function showGame(state) {
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('game').classList.add('visible');
+
+  const me  = CLIENT.myPlayer;
+  const opp = 1 - me;
+  document.getElementById('name-me').textContent  = state.players[me]  || `Joueur ${me + 1}`;
+  document.getElementById('name-opp').textContent = state.players[opp] || `Joueur ${opp + 1}`;
+  document.getElementById('me-label').textContent  = `— Votre camp 🌽 —`;
+  document.getElementById('opp-label').textContent =
+    `— Camp de ${state.players[opp] || "l'adversaire"} 🌶️ —`;
+  renderGameState(state);
+}
+
+// ── RENDU PLATEAU ─────────────────────────────────────────
+function renderGameState(state) {
+  const me  = CLIENT.myPlayer;
+  const opp = 1 - me;
+
+  document.getElementById('score-me').textContent  = state.scores[me];
+  document.getElementById('score-opp').textContent = state.scores[opp];
+
+  const turnEl   = document.getElementById('turn-indicator');
+  const turnIcon = document.getElementById('turn-icon');
+  const turnText = document.getElementById('turn-text');
+
+  if (state.status === 'finished') {
+    turnEl.className  = 'gameover';
+    turnIcon.textContent = '🏁';
+    turnText.textContent = 'Partie terminée';
+  } else if (state.current_player === me) {
+    turnEl.className  = 'myturn';
+    turnIcon.textContent = '🌽';
+    turnText.textContent = 'À vous de jouer !';
+  } else {
+    turnEl.className  = 'theirturn';
+    turnIcon.textContent = '🌶️';
+    turnText.textContent = `Tour de ${state.players[opp] || "l'adversaire"}…`;
+  }
+
+  const myRange  = me === 0 ? [0, 6]  : [7, 13];
+  const oppRange = me === 0 ? [7, 13] : [0, 6];
+  renderRow('row-me',  myRange[0],  myRange[1],  false, state, me, false);
+  renderRow('row-opp', oppRange[0], oppRange[1], true,  state, me, true);
+}
+
+function renderRow(rowId, from, to, reverse, state, myPlayer, isOpp) {
+  const row = document.getElementById(rowId);
+  row.innerHTML = '';
+  const indices = [];
+  for (let i = from; i <= to; i++) indices.push(i);
+  if (reverse) indices.reverse();
+
+  const isMyTurn   = state.current_player === myPlayer;
+  const isFinished = state.status === 'finished';
+  const lastPit    = state.last_move?.pit;
+
+  indices.forEach(i => {
+    const pit = document.createElement('div');
+    pit.className = 'pit';
+    pit.dataset.index = i;
+
+    if (isOpp) pit.classList.add('opp-pit');
+    if (i === lastPit) pit.classList.add('last-move');
+
+    const isMyPit = (myPlayer === 0 && i < 7) || (myPlayer === 1 && i >= 7);
+    if (!isFinished && isMyTurn && isMyPit && state.board[i] > 0 && !CLIENT.sending) {
+      pit.classList.add('playable');
+      pit.addEventListener('click', () => sendMove(i));
+    }
+
+    // Inner bowl
+    const inner = document.createElement('div');
+    inner.className = 'pit-inner';
+
+    const count = document.createElement('div');
+    count.className = 'pit-count' + (state.board[i] === 0 ? ' zero' : '');
+    count.textContent = state.board[i] === 0 ? '·' : state.board[i];
+    inner.appendChild(count);
+
+    if (state.board[i] > 0) {
+      const foodWrap = document.createElement('div');
+      foodWrap.className = 'pit-food';
+      const shown   = Math.min(state.board[i], 9);
+      const seedSet = isOpp ? SEEDS_OPP : SEEDS_ME;
+      for (let d = 0; d < shown; d++) {
+        const s = document.createElement('span');
+        s.className   = 'food-seed';
+        s.textContent = seedSet[d % seedSet.length];
+        foodWrap.appendChild(s);
+      }
+      inner.appendChild(foodWrap);
+    }
+
+    pit.appendChild(inner);
+    row.appendChild(pit);
+  });
+}
+
+// ── ENVOYER UN COUP ───────────────────────────────────────
+async function sendMove(pitIndex) {
+  if (CLIENT.sending || !CLIENT.state || CLIENT.state.status !== 'playing') return;
+  if (CLIENT.state.current_player !== CLIENT.myPlayer) return;
+
+  CLIENT.sending = true;
+  renderGameState(CLIENT.state);
+  try {
+    const data = await apiPost('/api/play', {
+      game_id: CLIENT.gameId,
+      player:  CLIENT.myPlayer,
+      pit:     pitIndex
+    });
+    CLIENT.lastTs = data.state.updated_at;
+    handleStateUpdate(data.state);
+  } catch (e) {
+    log(`🚫 Erreur : ${e.message}`, 'error');
+  } finally {
+    CLIENT.sending = false;
+  }
+}
+
+// ── MODAL FIN ─────────────────────────────────────────────
+function showEndModal(state) {
+  const me  = CLIENT.myPlayer;
+  const opp = 1 - me;
+  const w   = state.winner;
+  const trophy = w === me ? '🌽🏆' : w === -1 ? '🤝' : '😔';
+  const title  = w === me ? 'Vous remportez le marché !' : w === -1 ? 'Égalité !' : 'Vous avez perdu…';
+  document.getElementById('end-trophy').textContent = trophy;
+  document.getElementById('end-title').textContent  = title;
+  document.getElementById('end-desc').textContent   =
+    `Vous : ${state.scores[me]} graines · Adversaire : ${state.scores[opp]} graines`;
+  document.getElementById('end-overlay').classList.add('open');
+}
+
+// ── BOUTONS ───────────────────────────────────────────────
+document.getElementById('btn-new-game').addEventListener('click', async () => {
+  if (!CLIENT.gameId) return;
+  try {
+    const data = await apiPost('/api/reset', { game_id: CLIENT.gameId });
+    CLIENT.lastTs = data.state.updated_at;
+    document.getElementById('end-overlay').classList.remove('open');
+    CLIENT.state = null;
+    handleStateUpdate(data.state);
+    log('🍲 Nouvelle partie lancée !', 'highlight');
+    startPolling();
+  } catch (e) { log(`Erreur : ${e.message}`, 'error'); }
+});
+
+document.getElementById('btn-play-again').addEventListener('click', () => {
+  document.getElementById('end-overlay').classList.remove('open');
+  document.getElementById('btn-new-game').click();
+});
+
+document.getElementById('btn-leave').addEventListener('click', () => {
+  stopPolling();
+  Object.assign(CLIENT, { gameId: null, state: null, myPlayer: null, sending: false });
+  document.getElementById('game').classList.remove('visible');
+  document.getElementById('lobby').style.display = '';
+  document.getElementById('btn-create').disabled = false;
+  document.getElementById('game-code-display').style.display = 'none';
+  document.getElementById('waiting-msg').style.display = 'none';
+  document.getElementById('log-container').innerHTML = '';
+  document.getElementById('poll-status').textContent = 'En attente…';
+  setConnStatus('disconnected', 'Déconnecté');
+});
+
+// ── HELPERS UI ────────────────────────────────────────────
+function setConnStatus(type, text) {
+  document.getElementById('connection-status').className = type;
+  document.getElementById('conn-text').textContent = text;
+}
+function setLobbyError(msg) { document.getElementById('lobby-error').textContent = msg; }
+function log(msg, type = '') {
+  const c = document.getElementById('log-container');
+  const p = document.createElement('p');
+  if (type) p.classList.add(type);
+  p.textContent = msg;
+  c.appendChild(p);
+  c.scrollTop = c.scrollHeight;
+}
+</script>
+</body>
+</html>

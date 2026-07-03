@@ -1,15 +1,22 @@
 /**
  * SONGO V2 — Backend Node.js / Express
- * Adapté pour Vercel (serverless)
+ * Adapté pour Render (Web Service Node classique)
  */
 
 const express = require('express');
 const cors    = require('cors');
+const path    = require('path');
 const app     = express();
 
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// ── Fichiers statiques (frontend) ──────────────────────────
+// Sert songo_v4_online.html, songo_v3_food_1_.html et css/
+// depuis le même serveur que l'API : même origine, donc pas
+// besoin de configurer une URL d'API ni de CORS en prod.
+app.use(express.static(path.join(__dirname, 'public')));
 
 // ── Stockage en mémoire ────────────────────────────────────
 const GAMES = new Map();

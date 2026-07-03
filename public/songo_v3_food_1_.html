@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Songo — Table du Marché</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700&display=swap');
+
+  :root {
+    --bg:          #1c0e06;
+    --wood-dark:   #3d1f08;
+    --wood-mid:    #6b3a1f;
+    --wood-light:  #9c5a2a;
+    --ceramic:     #d4895a;
+    --ceramic-in:  #b5673a;
+    --spice:       #e8821a;
+    --safran:      #f5c842;
+    --chili:       #d63527;
+    --leaf:        #4a8c3f;
+    --cream:       #fdf0dc;
+    --muted:       #b8906a;
+    --shadow-deep: 0 8px 32px rgba(0,0,0,0.7);
+    --font-disp:   'Playfair Display', serif;
+    --font-body:   'Nunito', system-ui, sans-serif;
+    --pit-size:    78px;
+    --pit-gap:     12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 15% 10%, rgba(232,130,26,0.12) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 90%, rgba(180,80,20,0.15) 0%, transparent 55%),
+      url("data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1' fill='rgba(255,200,80,0.04)'/%3E%3C/svg%3E");
+    color: var(--cream);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 56px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .header-emoji {
+    font-size: 2.8rem;
+    display: block;
+    margin-bottom: 4px;
+    filter: drop-shadow(0 4px 8px rgba(245,200,66,0.5));
+    animation: sway 4s ease-in-out infinite;
+  }
+  @keyframes sway {
+    0%,100% { transform: rotate(-4deg); }
+    50%      { transform: rotate(4deg); }
+  }
+  header h1 {
+    font-family: var(--font-disp);
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    color: var(--safran);
+    letter-spacing: 0.12em;
+    text-shadow: 0 3px 0 #8b4a00, 0 6px 20px rgba(245,200,66,0.35);
+    line-height: 1;
+  }
+  header .sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── SCORE BANNER ── */
+  #score-banner {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    max-width: 640px;
+    margin-bottom: 18px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-deep);
+    border: 2px solid var(--wood-mid);
+  }
+  .player-score {
+    flex: 1;
+    text-align: center;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, var(--wood-dark) 0%, var(--wood-mid) 100%);
+    position: relative;
+  }
+  .player-score.p1 { border-right: 1px solid var(--wood-light); }
+  .player-score .label {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .player-score .player-icon { font-size: 1.5rem; margin: 4px 0; display: block; }
+  .player-score .name {
+    font-family: var(--font-disp);
+    font-size: 1rem;
+    color: var(--cream);
+  }
+  .player-score .seeds {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--safran);
+    line-height: 1.1;
+    text-shadow: 0 2px 8px rgba(245,200,66,0.4);
+  }
+  .player-score .seed-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .score-mid {
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    background: linear-gradient(135deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+    font-size: 1.3rem;
+    color: var(--spice);
+  }
+
+  /* ── TURN INDICATOR ── */
+  #turn-indicator {
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 9px 26px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+    transition: all 0.4s ease;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #turn-indicator.p1 {
+    background: rgba(245,200,66,0.15);
+    border: 1.5px solid rgba(245,200,66,0.45);
+    color: var(--safran);
+  }
+  #turn-indicator.p2 {
+    background: rgba(214,53,39,0.15);
+    border: 1.5px solid rgba(214,53,39,0.45);
+    color: #f07060;
+  }
+
+  /* ── PLATEAU (TABLE EN BOIS 3D) ── */
+  #board {
+    background:
+      repeating-linear-gradient(
+        92deg,
+        transparent 0px, transparent 38px,
+        rgba(0,0,0,0.08) 38px, rgba(0,0,0,0.08) 40px
+      ),
+      linear-gradient(170deg, var(--wood-mid) 0%, var(--wood-dark) 60%, #2a1205 100%);
+    border: 3px solid var(--wood-light);
+    border-radius: 24px;
+    padding: 30px 22px;
+    box-shadow:
+      0 20px 60px rgba(0,0,0,0.8),
+      0 4px 0 var(--wood-light),
+      inset 0 2px 0 rgba(255,255,255,0.05);
+    position: relative;
+    transform: rotateX(4deg);
+    transform-origin: center bottom;
+  }
+
+  /* Étiquettes */
+  .row-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    text-align: center;
+    opacity: 0.7;
+    margin-bottom: 6px;
+  }
+
+  /* ── RANGÉES ── */
+  .row {
+    display: flex;
+    justify-content: center;
+    gap: var(--pit-gap);
+    margin: 4px 0;
+  }
+
+  /* ── CASE (bol 3D) ── */
+  .pit {
+    width: var(--pit-size);
+    height: var(--pit-size);
+    border-radius: 50%;
+    cursor: default;
+    transition: all 0.22s ease;
+    position: relative;
+    user-select: none;
+
+    /* Bol 3D : bord en céramique + creux intérieur */
+    background:
+      radial-gradient(ellipse at 38% 32%,
+        rgba(255,255,255,0.18) 0%, transparent 55%),
+      radial-gradient(circle at 50% 50%,
+        var(--ceramic-in) 20%, var(--ceramic) 55%, var(--wood-mid) 100%);
+    box-shadow:
+      0 8px 20px rgba(0,0,0,0.6),
+      0 3px 0 rgba(0,0,0,0.4),
+      inset 0 6px 18px rgba(0,0,0,0.45),
+      inset 0 -2px 6px rgba(255,200,100,0.1);
+  }
+
+  /* Inside bowl content */
+  .pit-inner {
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 40% 35%,
+        rgba(255,255,255,0.06) 0%, transparent 60%),
+      radial-gradient(circle at 50% 50%,
+        #2a1205 0%, #1a0c03 100%);
+    box-shadow: inset 0 4px 12px rgba(0,0,0,0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Cases jouables */
+  .pit.playable {
+    cursor: pointer;
+    background:
+      radial-gradient(ellipse at 38% 32%,
+        rgba(255,255,255,0.22) 0%, transparent 55%),
+      radial-gradient(circle at 50% 50%,
+        #e09050 20%, #c87038 55%, #7a3818 100%);
+    box-shadow:
+      0 8px 20px rgba(0,0,0,0.6),
+      0 3px 0 rgba(0,0,0,0.4),
+      0 0 0 2.5px var(--safran),
+      0 0 16px rgba(245,200,66,0.35),
+      inset 0 6px 18px rgba(0,0,0,0.35),
+      inset 0 -2px 6px rgba(255,200,100,0.15);
+    animation: bowl-glow 2s ease-in-out infinite;
+  }
+  .pit.playable:hover {
+    transform: translateY(-4px) scale(1.07);
+    box-shadow:
+      0 14px 30px rgba(0,0,0,0.7),
+      0 0 0 3px var(--safran),
+      0 0 28px rgba(245,200,66,0.5),
+      inset 0 4px 14px rgba(0,0,0,0.3);
+  }
+  .pit.playable:active {
+    transform: translateY(2px) scale(0.97);
+    box-shadow:
+      0 3px 10px rgba(0,0,0,0.6),
+      0 0 0 2px var(--safran),
+      inset 0 8px 20px rgba(0,0,0,0.6);
+  }
+
+  /* Cases Joueur 2 */
+  .pit.p2-pit {
+    background:
+      radial-gradient(ellipse at 38% 32%,
+        rgba(255,255,255,0.14) 0%, transparent 55%),
+      radial-gradient(circle at 50% 50%,
+        #8c3a30 20%, #6e2a22 55%, var(--wood-dark) 100%);
+  }
+  .pit.p2-pit.playable {
+    background:
+      radial-gradient(ellipse at 38% 32%,
+        rgba(255,255,255,0.18) 0%, transparent 55%),
+      radial-gradient(circle at 50% 50%,
+        #c04040 20%, #a03030 55%, #5a1818 100%);
+    box-shadow:
+      0 8px 20px rgba(0,0,0,0.6),
+      0 3px 0 rgba(0,0,0,0.4),
+      0 0 0 2.5px #f07060,
+      0 0 16px rgba(214,53,39,0.35),
+      inset 0 6px 18px rgba(0,0,0,0.35);
+    animation: bowl-glow-red 2s ease-in-out infinite;
+  }
+  .pit.p2-pit.playable:hover {
+    transform: translateY(-4px) scale(1.07);
+    box-shadow:
+      0 14px 30px rgba(0,0,0,0.7),
+      0 0 0 3px #f07060,
+      0 0 28px rgba(214,53,39,0.5),
+      inset 0 4px 14px rgba(0,0,0,0.3);
+  }
+
+  @keyframes bowl-glow {
+    0%,100% { box-shadow: 0 8px 20px rgba(0,0,0,0.6), 0 3px 0 rgba(0,0,0,0.4), 0 0 0 2.5px var(--safran), 0 0 14px rgba(245,200,66,0.3), inset 0 6px 18px rgba(0,0,0,0.35); }
+    50%      { box-shadow: 0 8px 20px rgba(0,0,0,0.6), 0 3px 0 rgba(0,0,0,0.4), 0 0 0 2.5px var(--safran), 0 0 26px rgba(245,200,66,0.55), inset 0 6px 18px rgba(0,0,0,0.35); }
+  }
+  @keyframes bowl-glow-red {
+    0%,100% { box-shadow: 0 8px 20px rgba(0,0,0,0.6), 0 3px 0 rgba(0,0,0,0.4), 0 0 0 2.5px #f07060, 0 0 14px rgba(214,53,39,0.3), inset 0 6px 18px rgba(0,0,0,0.35); }
+    50%      { box-shadow: 0 8px 20px rgba(0,0,0,0.6), 0 3px 0 rgba(0,0,0,0.4), 0 0 0 2.5px #f07060, 0 0 26px rgba(214,53,39,0.55), inset 0 6px 18px rgba(0,0,0,0.35); }
+  }
+
+  /* Animation distribution */
+  .pit.active-anim .pit-inner {
+    background:
+      radial-gradient(circle at 40% 35%, rgba(255,255,255,0.1) 0%, transparent 60%),
+      radial-gradient(circle at 50% 50%, #6b4a10 0%, #3a2208 100%);
+    box-shadow: inset 0 4px 12px rgba(0,0,0,0.5), 0 0 16px rgba(245,200,66,0.6);
+  }
+  /* Capture */
+  .pit.captured-anim {
+    animation: capture-flash 0.5s ease-out;
+  }
+  @keyframes capture-flash {
+    0%   { box-shadow: 0 0 0 0 rgba(74,140,63,0); }
+    40%  { box-shadow: 0 0 30px 8px rgba(74,140,63,0.7), 0 8px 20px rgba(0,0,0,0.6); }
+    100% { box-shadow: 0 0 0 0 rgba(74,140,63,0); }
+  }
+
+  /* Compteur de graines */
+  .pit-count {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    z-index: 1;
+  }
+  .pit-count.zero { color: rgba(184,144,106,0.4); font-size: 0.95rem; }
+
+  /* Food dots (graines visuelles emoji-based) */
+  .pit-food {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 1px;
+    max-width: 40px;
+    margin-top: 2px;
+    line-height: 1;
+  }
+  .food-seed {
+    font-size: 0.62rem;
+    line-height: 1;
+    display: inline-block;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.7));
+  }
+
+  /* Séparateur central */
+  .board-divider {
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--wood-light), transparent);
+    margin: 16px 0;
+    border-radius: 2px;
+    position: relative;
+  }
+  .board-divider::after {
+    content: '🍲';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--wood-mid);
+    padding: 0 14px;
+    font-size: 1.1rem;
+    border-radius: 50%;
+  }
+
+  /* ── LOG ── */
+  #log-container {
+    width: 100%;
+    max-width: 700px;
+    margin-top: 16px;
+    background: linear-gradient(135deg, var(--wood-dark) 0%, #2a1205 100%);
+    border: 1px solid var(--wood-mid);
+    border-radius: 14px;
+    padding: 12px 16px;
+    min-height: 52px;
+    max-height: 110px;
+    overflow-y: auto;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.5);
+  }
+  #log-container p {
+    font-size: 0.81rem;
+    color: var(--muted);
+    margin-bottom: 3px;
+    line-height: 1.5;
+  }
+  #log-container p.highlight { color: var(--safran); font-weight: 600; }
+  #log-container p.capture   { color: #6ecf64; font-weight: 600; }
+  #log-container p.error     { color: #f07060; }
+
+  /* ── BOUTONS ── */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    justify-content: center;
+  }
+  button {
+    padding: 11px 28px;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.18s ease;
+    letter-spacing: 0.02em;
+  }
+  #btn-restart {
+    background: linear-gradient(135deg, var(--spice) 0%, #c05a00 100%);
+    color: #fff;
+    box-shadow: 0 4px 0 #7a3800, 0 6px 16px rgba(232,130,26,0.35);
+  }
+  #btn-restart:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #7a3800, 0 10px 24px rgba(232,130,26,0.45);
+  }
+  #btn-restart:active { transform: translateY(2px); box-shadow: 0 2px 0 #7a3800; }
+
+  #btn-rules {
+    background: linear-gradient(135deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+    border: 1.5px solid var(--wood-light);
+    color: var(--cream);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+  }
+  #btn-rules:hover {
+    transform: translateY(-2px);
+    border-color: var(--safran);
+    color: var(--safran);
+    box-shadow: 0 6px 0 rgba(0,0,0,0.4);
+  }
+
+  /* ── MODAL RÈGLES ── */
+  #modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  #modal-overlay.open { display: flex; }
+  #modal {
+    background: linear-gradient(160deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+    border: 2px solid var(--wood-light);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 520px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 12px 60px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  #modal h2 {
+    font-family: var(--font-disp);
+    color: var(--safran);
+    margin-bottom: 16px;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #modal h3 {
+    color: var(--spice);
+    margin: 16px 0 6px;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  #modal p, #modal li {
+    font-size: 0.88rem;
+    color: var(--cream);
+    line-height: 1.75;
+    opacity: 0.9;
+  }
+  #modal ul { padding-left: 18px; }
+  #modal li { margin-bottom: 4px; }
+  #modal-close {
+    margin-top: 22px;
+    background: linear-gradient(135deg, var(--spice) 0%, #c05a00 100%);
+    color: #fff;
+    width: 100%;
+    padding: 12px;
+    font-size: 0.95rem;
+    border-radius: 10px;
+  }
+  #modal-close:hover { opacity: 0.9; }
+
+  /* ── MODAL FIN DE PARTIE ── */
+  #end-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+  }
+  #end-overlay.open { display: flex; }
+  #end-modal {
+    background: linear-gradient(160deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+    border: 2.5px solid var(--safran);
+    border-radius: 24px;
+    padding: 44px 52px;
+    text-align: center;
+    max-width: 420px;
+    box-shadow: 0 0 80px rgba(245,200,66,0.25), 0 20px 60px rgba(0,0,0,0.9);
+    animation: modal-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes modal-pop {
+    from { transform: scale(0.7); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+  #end-modal .trophy { font-size: 4rem; margin-bottom: 14px; display: block; }
+  #end-modal h2 {
+    font-family: var(--font-disp);
+    font-size: 1.8rem;
+    color: var(--safran);
+    margin-bottom: 8px;
+    text-shadow: 0 2px 12px rgba(245,200,66,0.4);
+  }
+  #end-modal p { color: var(--cream); font-size: 0.9rem; margin-bottom: 24px; opacity: 0.85; }
+  #btn-play-again {
+    background: linear-gradient(135deg, var(--spice) 0%, #c05a00 100%);
+    color: #fff;
+    padding: 13px 40px;
+    font-size: 1rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 0 #7a3800;
+    font-weight: 700;
+  }
+  #btn-play-again:hover { opacity: 0.9; transform: translateY(-2px); }
+
+  /* ── SIDE DISHES ── */
+  #board-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 960px;
+  }
+  #board {
+    flex: 0 1 700px;
+    min-width: 0;
+  }
+  .side-dish {
+    flex: 0 0 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .side-dish svg {
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.7));
+    transition: transform 0.35s ease;
+  }
+  .side-dish svg:hover { transform: translateY(-6px) rotate(-2deg) scale(1.06); }
+  .side-dish .dish-label {
+    font-family: var(--font-disp);
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 860px) {
+    .side-dish { flex: 0 0 76px; }
+    .side-dish svg { width: 76px !important; height: auto !important; }
+  }
+  @media (max-width: 660px) {
+    .side-dish { display: none; }
+    :root { --pit-size: 50px; --pit-gap: 7px; }
+    .pit-count { font-size: 0.9rem; }
+    .food-seed { font-size: 0.45rem; }
+    #score-banner { flex-direction: row; }
+    .player-score { padding: 10px 12px; }
+    .player-score .seeds { font-size: 1.5rem; }
+    #board { transform: none; padding: 20px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pit.playable { animation: none; }
+    .header-emoji { animation: none; }
+    .side-dish svg { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="header-emoji">🥜</span>
+  <h1>SONGO</h1>
+  <p class="sub">Jeu de semailles · Peuple Ekang · Cameroun</p>
+</header>
+
+<!-- Score -->
+<div id="score-banner">
+  <div class="player-score p1">
+    <span class="player-icon">🌽</span>
+    <div class="name" id="name-p1">Joueur 1</div>
+    <div class="seeds" id="score-p1">0</div>
+    <div class="seed-label">graines</div>
+  </div>
+  <div class="score-mid">⚔️</div>
+  <div class="player-score p2">
+    <span class="player-icon">🌶️</span>
+    <div class="name" id="name-p2">Joueur 2</div>
+    <div class="seeds" id="score-p2">0</div>
+    <div class="seed-label">graines</div>
+  </div>
+</div>
+
+<!-- Tour actif -->
+<div id="turn-indicator" class="p1"><span id="turn-icon">🌽</span> <span id="turn-text">Tour de Joueur 1</span></div>
+
+<!-- Plateau -->
+<div id="board-wrap">
+
+  <!-- PLAT DE KOKI (gauche) -->
+  <div class="side-dish">
+    <svg width="110" height="130" viewBox="0 0 110 130" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Feuille de bananier verte -->
+        <radialGradient id="leafGrad" cx="50%" cy="40%" r="55%">
+          <stop offset="0%" stop-color="#6dac3a"/>
+          <stop offset="100%" stop-color="#2d5c10"/>
+        </radialGradient>
+        <!-- Koki jaune-orangé -->
+        <radialGradient id="kokiGrad" cx="40%" cy="35%" r="60%">
+          <stop offset="0%" stop-color="#f5d16a"/>
+          <stop offset="55%" stop-color="#e8931a"/>
+          <stop offset="100%" stop-color="#b55e08"/>
+        </radialGradient>
+        <!-- Ombre sous plat -->
+        <radialGradient id="shadowKoki" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(0,0,0,0.5)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+        </radialGradient>
+        <filter id="softBlur"><feGaussianBlur stdDeviation="3"/></filter>
+      </defs>
+
+      <!-- Ombre portée -->
+      <ellipse cx="55" cy="122" rx="38" ry="7" fill="url(#shadowKoki)" filter="url(#softBlur)"/>
+
+      <!-- Feuille de bananier du bas (arrière) -->
+      <ellipse cx="55" cy="85" rx="44" ry="22" fill="#2d6010" transform="rotate(-8 55 85)"/>
+      <ellipse cx="55" cy="85" rx="44" ry="22" fill="url(#leafGrad)" opacity="0.9" transform="rotate(-8 55 85)"/>
+      <!-- Nervure centrale feuille bas -->
+      <line x1="12" y1="87" x2="98" y2="83" stroke="#1e4a08" stroke-width="1.5" opacity="0.6"/>
+
+      <!-- Feuille de bananier du haut (avant, enveloppant) -->
+      <ellipse cx="55" cy="68" rx="46" ry="24" fill="#2d6010" transform="rotate(5 55 68)"/>
+      <ellipse cx="55" cy="68" rx="46" ry="24" fill="url(#leafGrad)" opacity="0.85" transform="rotate(5 55 68)"/>
+      <!-- Nervures feuille haut -->
+      <line x1="10" y1="70" x2="100" y2="66" stroke="#1e4a08" stroke-width="1.5" opacity="0.5"/>
+      <line x1="30" y1="58" x2="26" y2="80" stroke="#1e4a08" stroke-width="0.8" opacity="0.4"/>
+      <line x1="50" y1="55" x2="48" y2="82" stroke="#1e4a08" stroke-width="0.8" opacity="0.4"/>
+      <line x1="70" y1="55" x2="70" y2="82" stroke="#1e4a08" stroke-width="0.8" opacity="0.4"/>
+
+      <!-- Corps koki (gâteau vapeur jaune-orangé) -->
+      <ellipse cx="55" cy="66" rx="34" ry="20" fill="#8b4a05"/>
+      <ellipse cx="55" cy="63" rx="34" ry="20" fill="url(#kokiGrad)"/>
+      <!-- Surface texturée du koki -->
+      <ellipse cx="55" cy="59" rx="28" ry="14" fill="rgba(255,220,100,0.18)"/>
+      <circle cx="40" cy="60" r="3.5" fill="rgba(180,90,10,0.25)"/>
+      <circle cx="55" cy="56" r="4" fill="rgba(180,90,10,0.2)"/>
+      <circle cx="68" cy="61" r="3" fill="rgba(180,90,10,0.22)"/>
+      <circle cx="47" cy="67" r="2.5" fill="rgba(180,90,10,0.18)"/>
+      <circle cx="63" cy="68" r="2.5" fill="rgba(180,90,10,0.18)"/>
+      <!-- Reflet sur le koki -->
+      <ellipse cx="47" cy="54" rx="9" ry="5" fill="rgba(255,248,200,0.3)" transform="rotate(-15 47 54)"/>
+
+      <!-- Ficelage typique (lien de feuille) -->
+      <path d="M 24 65 Q 55 58 86 65" stroke="#1e4a08" stroke-width="2" fill="none" opacity="0.7"/>
+      <path d="M 55 46 Q 53 65 55 85" stroke="#1e4a08" stroke-width="2" fill="none" opacity="0.7"/>
+
+      <!-- Vapeur -->
+      <g opacity="0.45">
+        <path d="M 42 40 Q 38 32 42 26 Q 46 20 42 14" stroke="#d4c4a0" stroke-width="1.8" fill="none" stroke-linecap="round">
+          <animate attributeName="opacity" values="0.45;0.1;0.45" dur="2.8s" repeatCount="indefinite"/>
+          <animate attributeName="d" values="M 42 40 Q 38 32 42 26 Q 46 20 42 14;M 42 40 Q 46 32 42 26 Q 38 20 42 14;M 42 40 Q 38 32 42 26 Q 46 20 42 14" dur="2.8s" repeatCount="indefinite"/>
+        </path>
+        <path d="M 55 38 Q 51 30 55 23 Q 59 16 55 10" stroke="#d4c4a0" stroke-width="1.8" fill="none" stroke-linecap="round">
+          <animate attributeName="opacity" values="0.45;0.1;0.45" dur="3.2s" begin="0.4s" repeatCount="indefinite"/>
+          <animate attributeName="d" values="M 55 38 Q 51 30 55 23 Q 59 16 55 10;M 55 38 Q 59 30 55 23 Q 51 16 55 10;M 55 38 Q 51 30 55 23 Q 59 16 55 10" dur="3.2s" begin="0.4s" repeatCount="indefinite"/>
+        </path>
+        <path d="M 68 40 Q 72 32 68 26 Q 64 20 68 14" stroke="#d4c4a0" stroke-width="1.8" fill="none" stroke-linecap="round">
+          <animate attributeName="opacity" values="0.45;0.1;0.45" dur="3s" begin="0.8s" repeatCount="indefinite"/>
+          <animate attributeName="d" values="M 68 40 Q 72 32 68 26 Q 64 20 68 14;M 68 40 Q 64 32 68 26 Q 72 20 68 14;M 68 40 Q 72 32 68 26 Q 64 20 68 14" dur="3s" begin="0.8s" repeatCount="indefinite"/>
+        </path>
+      </g>
+    </svg>
+    <span class="dish-label">Koki</span>
+  </div>
+
+  <!-- PLATEAU -->
+  <div id="board">
+    <div class="row-label">— Camp de Joueur 2 🌶️ (cases 8 à 14) —</div>
+    <div class="row" id="row-p2"></div>
+    <div class="board-divider"></div>
+    <div class="row" id="row-p1"></div>
+    <div class="row-label" style="margin-top:8px">— Camp de Joueur 1 🌽 (cases 1 à 7) —</div>
+  </div>
+
+  <!-- PLAT D'ERU (droite) -->
+  <div class="side-dish">
+    <svg width="110" height="130" viewBox="0 0 110 130" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bowlEruOut" cx="40%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#c8784a"/>
+          <stop offset="60%" stop-color="#8c4820"/>
+          <stop offset="100%" stop-color="#4a2008"/>
+        </radialGradient>
+        <radialGradient id="bowlEruIn" cx="45%" cy="40%" r="55%">
+          <stop offset="0%" stop-color="#1a3a0a"/>
+          <stop offset="100%" stop-color="#0d1f04"/>
+        </radialGradient>
+        <radialGradient id="eruGrad" cx="45%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#4a8c28"/>
+          <stop offset="50%" stop-color="#2d6010"/>
+          <stop offset="100%" stop-color="#163008"/>
+        </radialGradient>
+        <radialGradient id="shadowEru" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(0,0,0,0.5)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+        </radialGradient>
+        <filter id="softBlur2"><feGaussianBlur stdDeviation="3"/></filter>
+      </defs>
+
+      <!-- Ombre portée -->
+      <ellipse cx="55" cy="122" rx="36" ry="7" fill="url(#shadowEru)" filter="url(#softBlur2)"/>
+
+      <!-- Bol (corps extérieur) -->
+      <ellipse cx="55" cy="98" rx="42" ry="14" fill="#3a1a06"/>
+      <path d="M 13 84 Q 13 112 55 116 Q 97 112 97 84 Z" fill="#4a2008"/>
+      <path d="M 13 84 Q 13 110 55 114 Q 97 110 97 84 Z" fill="url(#bowlEruOut)"/>
+
+      <!-- Bord du bol (rim) -->
+      <ellipse cx="55" cy="84" rx="42" ry="12" fill="#6b3818"/>
+      <ellipse cx="55" cy="83" rx="42" ry="12" fill="url(#bowlEruOut)"/>
+      <!-- Reflet sur bord -->
+      <ellipse cx="38" cy="80" rx="14" ry="4" fill="rgba(255,200,140,0.2)" transform="rotate(-10 38 80)"/>
+
+      <!-- Intérieur bol (fond sombre) -->
+      <ellipse cx="55" cy="83" rx="36" ry="9" fill="url(#bowlEruIn)"/>
+
+      <!-- ERU : feuilles vertes mijotées entassées -->
+      <!-- Couche de base -->
+      <ellipse cx="55" cy="80" rx="33" ry="8" fill="#163008"/>
+      <!-- Feuilles individuelles (formes organiques) -->
+      <path d="M 24 80 Q 30 70 40 74 Q 35 83 24 80 Z" fill="#2d6010"/>
+      <path d="M 30 76 Q 38 65 50 70 Q 44 80 30 76 Z" fill="#3a7a18"/>
+      <path d="M 44 72 Q 55 62 66 68 Q 60 78 44 72 Z" fill="#4a8c20"/>
+      <path d="M 58 72 Q 70 63 80 69 Q 74 79 58 72 Z" fill="#3a7a18"/>
+      <path d="M 68 76 Q 78 68 88 74 Q 82 83 68 76 Z" fill="#2d6010"/>
+      <!-- Couche du dessus -->
+      <path d="M 28 79 Q 36 68 48 73 Q 42 82 28 79 Z" fill="url(#eruGrad)"/>
+      <path d="M 42 74 Q 52 63 63 69 Q 57 79 42 74 Z" fill="url(#eruGrad)"/>
+      <path d="M 56 73 Q 67 63 77 70 Q 70 80 56 73 Z" fill="url(#eruGrad)"/>
+      <!-- Quelques nervures -->
+      <line x1="36" y1="78" x2="46" y2="71" stroke="#1e5008" stroke-width="0.8" opacity="0.7"/>
+      <line x1="52" y1="74" x2="61" y2="66" stroke="#1e5008" stroke-width="0.8" opacity="0.7"/>
+      <line x1="65" y1="76" x2="74" y2="68" stroke="#1e5008" stroke-width="0.8" opacity="0.7"/>
+
+      <!-- Huile de palme (reflet rougeâtre-doré sur eru) -->
+      <ellipse cx="48" cy="76" rx="12" ry="4" fill="rgba(200,100,20,0.22)" transform="rotate(-5 48 76)"/>
+      <ellipse cx="65" cy="74" rx="9" ry="3" fill="rgba(200,100,20,0.18)" transform="rotate(5 65 74)"/>
+
+      <!-- Morceaux de crayfish (petites taches orangées) -->
+      <circle cx="35" cy="77" r="2.2" fill="#c85c10" opacity="0.8"/>
+      <circle cx="55" cy="72" r="1.8" fill="#d06818" opacity="0.8"/>
+      <circle cx="72" cy="75" r="2" fill="#c85c10" opacity="0.7"/>
+      <circle cx="44" cy="79" r="1.5" fill="#d06818" opacity="0.75"/>
+
+      <!-- Vapeur (légère, eru est mijoté longtemps) -->
+      <g opacity="0.35">
+        <path d="M 40 62 Q 36 54 40 48" stroke="#a0c880" stroke-width="1.5" fill="none" stroke-linecap="round">
+          <animate attributeName="opacity" values="0.35;0.08;0.35" dur="3.4s" repeatCount="indefinite"/>
+          <animate attributeName="d" values="M 40 62 Q 36 54 40 48;M 40 62 Q 44 54 40 48;M 40 62 Q 36 54 40 48" dur="3.4s" repeatCount="indefinite"/>
+        </path>
+        <path d="M 55 60 Q 51 52 55 46" stroke="#a0c880" stroke-width="1.5" fill="none" stroke-linecap="round">
+          <animate attributeName="opacity" values="0.35;0.08;0.35" dur="3s" begin="0.6s" repeatCount="indefinite"/>
+          <animate attributeName="d" values="M 55 60 Q 51 52 55 46;M 55 60 Q 59 52 55 46;M 55 60 Q 51 52 55 46" dur="3s" begin="0.6s" repeatCount="indefinite"/>
+        </path>
+        <path d="M 70 62 Q 74 54 70 48" stroke="#a0c880" stroke-width="1.5" fill="none" stroke-linecap="round">
+          <animate attributeName="opacity" values="0.35;0.08;0.35" dur="3.7s" begin="1s" repeatCount="indefinite"/>
+          <animate attributeName="d" values="M 70 62 Q 74 54 70 48;M 70 62 Q 66 54 70 48;M 70 62 Q 74 54 70 48" dur="3.7s" begin="1s" repeatCount="indefinite"/>
+        </path>
+      </g>
+    </svg>
+    <span class="dish-label">Eru</span>
+  </div>
+
+</div>
+
+<!-- Log -->
+<div id="log-container">
+  <p>🍲 Bienvenue au marché ! Joueur 1 commence. Choisissez un bol dans votre camp.</p>
+</div>
+
+<!-- Boutons -->
+<div class="btn-row">
+  <button id="btn-rules">📜 Règles</button>
+  <button id="btn-restart">🔄 Nouvelle partie</button>
+</div>
+
+<!-- Modal règles -->
+<div id="modal-overlay">
+  <div id="modal">
+    <h2>📜 Règles du Songo</h2>
+    <h3>🍽️ Plateau</h3>
+    <p>Le Songo se joue sur 14 bols (2 rangées de 7). Chaque bol commence avec 5 graines, soit 70 graines au total. Chaque joueur contrôle la rangée devant lui.</p>
+    <h3>🤲 Déroulement</h3>
+    <ul>
+      <li>À votre tour, choisissez un de vos bols non vides.</li>
+      <li>Ramassez toutes les graines et semez-les une à une : droite → gauche dans votre camp, puis gauche → droite dans le camp adverse.</li>
+      <li>Si vous avez plus de 13 graines, faites un tour complet en sautant le bol de départ, et continuez dans le camp adverse depuis la gauche.</li>
+    </ul>
+    <h3>🫙 Captures</h3>
+    <ul>
+      <li>La prise est possible <strong>uniquement dans le camp adverse</strong>, sauf le bol n°1 de l'adversaire (le plus à sa gauche).</li>
+      <li>Il y a capture si la dernière graine tombe dans un bol adverse contenant 1 à 3 graines (il en aura alors 2 à 4). Vous ramassez tout.</li>
+      <li><strong>Prise à la chaîne :</strong> les bols précédents contenant 2 à 4 graines dans le camp adverse sont également capturés.</li>
+      <li><strong>Exception :</strong> vous ne pouvez pas capturer toutes les graines si cela laisse l'adversaire sans aucune graine.</li>
+    </ul>
+    <h3>🏁 Fin de partie</h3>
+    <ul>
+      <li>La partie s'arrête quand un joueur ne peut plus jouer (tous ses bols sont vides).</li>
+      <li>Le joueur encore actif récupère toutes les graines restantes.</li>
+      <li>Celui qui a capturé le plus de graines gagne (38 graines = victoire assurée).</li>
+    </ul>
+    <button id="modal-close">Fermer</button>
+  </div>
+</div>
+
+<!-- Modal fin de partie -->
+<div id="end-overlay">
+  <div id="end-modal">
+    <span class="trophy" id="end-trophy">🏆</span>
+    <h2 id="end-title">Joueur 1 gagne !</h2>
+    <p id="end-desc">35 contre 35</p>
+    <button id="btn-play-again">🍽️ Rejouer !</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   SONGO V3 — Thème Nourriture / Marché Africain
+   Logique complète (Hot-seat, même navigateur)
+   Règles : version Ekang/Ewondo/Bulu (Cameroun)
+   Plateau : 14 cases (2×7), 5 graines/case = 70 au total
+   ============================================================ */
+
+// Graines visuelles selon le camp
+const SEEDS_P1 = ['🌽','🥜','🫘','🌾'];
+const SEEDS_P2 = ['🌶️','🍅','🧅','🫚'];
+
+const STATE = {
+  board: [],
+  scores: [0, 0],
+  currentPlayer: 0,
+  gameOver: false,
+  animating: false,
+};
+
+function initGame() {
+  STATE.board = Array(14).fill(5);
+  STATE.scores = [0, 0];
+  STATE.currentPlayer = 0;
+  STATE.gameOver = false;
+  STATE.animating = false;
+  renderBoard();
+  updateScoreDisplay();
+  updateTurnIndicator();
+  clearLog();
+  log('🍲 Nouvelle partie ! Joueur 1 commence. Choisissez un bol.', 'highlight');
+  document.getElementById('end-overlay').classList.remove('open');
+}
+
+function renderBoard() {
+  renderRow('row-p1', 0, 6, false);
+  renderRow('row-p2', 7, 13, true);
+}
+
+function renderRow(rowId, from, to, reverse) {
+  const row = document.getElementById(rowId);
+  row.innerHTML = '';
+  const indices = [];
+  for (let i = from; i <= to; i++) indices.push(i);
+  if (reverse) indices.reverse();
+
+  indices.forEach(i => {
+    const pit = document.createElement('div');
+    pit.className = 'pit';
+    pit.dataset.index = i;
+
+    if (i >= 7) pit.classList.add('p2-pit');
+
+    if (!STATE.gameOver && !STATE.animating) {
+      const isMyPit = (STATE.currentPlayer === 0 && i < 7) ||
+                      (STATE.currentPlayer === 1 && i >= 7);
+      if (isMyPit && STATE.board[i] > 0) {
+        pit.classList.add('playable');
+        pit.addEventListener('click', () => handleClick(i));
+      }
+    }
+
+    // Inner bowl
+    const inner = document.createElement('div');
+    inner.className = 'pit-inner';
+
+    // Compteur
+    const count = document.createElement('div');
+    count.className = 'pit-count' + (STATE.board[i] === 0 ? ' zero' : '');
+    count.textContent = STATE.board[i] === 0 ? '·' : STATE.board[i];
+    inner.appendChild(count);
+
+    // Graines visuelles (emoji)
+    if (STATE.board[i] > 0) {
+      const foodWrap = document.createElement('div');
+      foodWrap.className = 'pit-food';
+      const shown = Math.min(STATE.board[i], 9);
+      const seedSet = i >= 7 ? SEEDS_P2 : SEEDS_P1;
+      for (let d = 0; d < shown; d++) {
+        const s = document.createElement('span');
+        s.className = 'food-seed';
+        s.textContent = seedSet[d % seedSet.length];
+        foodWrap.appendChild(s);
+      }
+      inner.appendChild(foodWrap);
+    }
+
+    pit.appendChild(inner);
+    row.appendChild(pit);
+  });
+}
+
+function handleClick(pitIndex) {
+  if (STATE.gameOver || STATE.animating) return;
+  if (STATE.board[pitIndex] === 0) return;
+
+  const player = STATE.currentPlayer;
+  const isMyPit = (player === 0 && pitIndex < 7) || (player === 1 && pitIndex >= 7);
+  if (!isMyPit) {
+    log(`🚫 Joueur ${player + 1} : vous ne pouvez jouer que dans votre camp !`, 'error');
+    return;
+  }
+
+  STATE.animating = true;
+  renderBoard();
+  distributeWithAnimation(pitIndex, player);
+}
+
+async function distributeWithAnimation(startPit, player) {
+  const seeds = STATE.board[startPit];
+  STATE.board[startPit] = 0;
+  log(`🤲 Joueur ${player + 1} joue le bol ${labelPit(startPit, player)} (${seeds} graines).`);
+
+  const sequence = buildDistributionSequence(startPit, seeds);
+
+  for (const pitIdx of sequence) {
+    STATE.board[pitIdx]++;
+    await flashPit(pitIdx, 'active-anim', 180);
+    renderBoard();
+  }
+
+  const lastPit = sequence[sequence.length - 1];
+  applyCaptures(lastPit, player);
+
+  STATE.animating = false;
+  checkEndOfGame();
+
+  if (!STATE.gameOver) {
+    STATE.currentPlayer = 1 - player;
+    if (!canPlay(STATE.currentPlayer)) {
+      harvestRemaining();
+      checkEndOfGame(true);
+    } else {
+      updateTurnIndicator();
+      renderBoard();
+    }
+  }
+}
+
+function buildDistributionSequence(startPit, seeds) {
+  const sequence = [];
+  let pos = startPit;
+  const bigTour = seeds > 13;
+
+  for (let s = 0; s < seeds; s++) {
+    pos = nextPit(pos, startPit, bigTour);
+    sequence.push(pos);
+  }
+  return sequence;
+}
+
+const TRAVERSAL_P1 = [6,5,4,3,2,1,0,7,8,9,10,11,12,13];
+const TRAVERSAL_P2 = [8,9,10,11,12,13,6,5,4,3,2,1,0,7];
+
+function nextPit(currentPit, startPit, skipStart) {
+  const trav = STATE.currentPlayer === 0 ? TRAVERSAL_P1 : TRAVERSAL_P2;
+  let idx = trav.indexOf(currentPit);
+  let next;
+  do {
+    idx = (idx + 1) % 14;
+    next = trav[idx];
+  } while (skipStart && next === startPit);
+  return next;
+}
+
+function applyCaptures(lastPit, player) {
+  const isAdverse = (player === 0 && lastPit >= 7) || (player === 1 && lastPit < 7);
+  if (!isAdverse) return;
+
+  const forbiddenCapture = player === 0 ? 7 : 0;
+  if (lastPit === forbiddenCapture) return;
+
+  const count = STATE.board[lastPit];
+  if (count < 2 || count > 4) return;
+
+  const toCaptureChain = buildCaptureChain(lastPit, player, forbiddenCapture);
+
+  const adversaryCamp = player === 0
+    ? STATE.board.slice(7, 14)
+    : STATE.board.slice(0, 7);
+  const totalAdverse = adversaryCamp.reduce((a, b) => a + b, 0);
+  const captureTotal = toCaptureChain.reduce((sum, pit) => sum + STATE.board[pit], 0);
+
+  if (captureTotal >= totalAdverse) {
+    log(`⚠️ Joueur ${player + 1} : prise annulée (laisserait l'adversaire sans graines).`, 'error');
+    return;
+  }
+
+  let captured = 0;
+  toCaptureChain.forEach(pit => {
+    captured += STATE.board[pit];
+    flashPit(pit, 'captured-anim', 450);
+    STATE.board[pit] = 0;
+  });
+
+  STATE.scores[player] += captured;
+  updateScoreDisplay();
+  log(`🎉 Joueur ${player + 1} capture ${captured} graine${captured > 1 ? 's' : ''} !`, 'capture');
+}
+
+function buildCaptureChain(lastPit, player, forbidden) {
+  const chain = [];
+  const trav = player === 0 ? TRAVERSAL_P1 : TRAVERSAL_P2;
+  let idx = trav.indexOf(lastPit);
+
+  while (true) {
+    const pit = trav[idx];
+    const inAdverse = (player === 0 && pit >= 7) || (player === 1 && pit < 7);
+    if (!inAdverse) break;
+    if (pit === forbidden) break;
+    const c = STATE.board[pit];
+    if (c < 2 || c > 4) break;
+    chain.push(pit);
+    idx = (idx - 1 + 14) % 14;
+  }
+  return chain;
+}
+
+function canPlay(player) {
+  if (player === 0) return STATE.board.slice(0, 7).some(s => s > 0);
+  return STATE.board.slice(7, 14).some(s => s > 0);
+}
+
+function harvestRemaining() {
+  const active = STATE.currentPlayer === 0 ? 1 : 0;
+  let harvest = STATE.board.reduce((a, b) => a + b, 0);
+  STATE.scores[active] += harvest;
+  STATE.board.fill(0);
+  updateScoreDisplay();
+  log(`🌾 Joueur ${active + 1} récolte les ${harvest} graines restantes.`);
+}
+
+function checkEndOfGame(forced = false) {
+  const p1CanPlay = canPlay(0);
+  const p2CanPlay = canPlay(1);
+
+  if (forced || !p1CanPlay || !p2CanPlay) {
+    STATE.gameOver = true;
+    renderBoard();
+    updateScoreDisplay();
+
+    const s1 = STATE.scores[0], s2 = STATE.scores[1];
+    let title, trophy;
+
+    if (s1 > s2)      { title = 'Joueur 1 remporte le marché !'; trophy = '🌽🏆'; }
+    else if (s2 > s1) { title = 'Joueur 2 remporte le marché !'; trophy = '🌶️🏆'; }
+    else              { title = 'Les deux marchands sont à égalité !'; trophy = '🤝'; }
+
+    document.getElementById('end-trophy').textContent = trophy;
+    document.getElementById('end-title').textContent = title;
+    document.getElementById('end-desc').textContent =
+      `🌽 Joueur 1 : ${s1} graines · 🌶️ Joueur 2 : ${s2} graines`;
+    document.getElementById('end-overlay').classList.add('open');
+    log(`🎊 Partie terminée ! ${title}`, 'highlight');
+  }
+}
+
+function flashPit(pitIndex, className, duration) {
+  return new Promise(resolve => {
+    const el = document.querySelector(`.pit[data-index="${pitIndex}"]`);
+    if (el) {
+      el.classList.add(className);
+      setTimeout(() => { el.classList.remove(className); resolve(); }, duration);
+    } else {
+      resolve();
+    }
+  });
+}
+
+function updateScoreDisplay() {
+  document.getElementById('score-p1').textContent = STATE.scores[0];
+  document.getElementById('score-p2').textContent = STATE.scores[1];
+}
+
+function updateTurnIndicator() {
+  const el = document.getElementById('turn-indicator');
+  const p = STATE.currentPlayer;
+  el.className = p === 0 ? 'p1' : 'p2';
+  document.getElementById('turn-icon').textContent = p === 0 ? '🌽' : '🌶️';
+  document.getElementById('turn-text').textContent = `Tour de Joueur ${p + 1}`;
+}
+
+function labelPit(i, player) {
+  if (player === 0) return `n°${i + 1}`;
+  return `n°${i - 6}`;
+}
+
+function log(msg, type = '') {
+  const container = document.getElementById('log-container');
+  const p = document.createElement('p');
+  if (type) p.classList.add(type);
+  p.textContent = msg;
+  container.appendChild(p);
+  container.scrollTop = container.scrollHeight;
+}
+
+function clearLog() {
+  document.getElementById('log-container').innerHTML = '';
+}
+
+document.getElementById('btn-restart').addEventListener('click', initGame);
+document.getElementById('btn-play-again').addEventListener('click', initGame);
+document.getElementById('btn-rules').addEventListener('click', () => {
+  document.getElementById('modal-overlay').classList.add('open');
+});
+document.getElementById('modal-close').addEventListener('click', () => {
+  document.getElementById('modal-overlay').classList.remove('open');
+});
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-overlay'))
+    document.getElementById('modal-overlay').classList.remove('open');
+});
+
+initGame();
+</script>
+</body>
+</html>
